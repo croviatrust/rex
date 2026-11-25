@@ -141,7 +141,7 @@ rex test -- -v -run TestFoo  # pass extra args to underlying command
 | **Make** | — | `Makefile` |
 | **Just** | — | `Justfile` |
 
-Rex reads existing task runners first. If your project has a Makefile, Justfile, or Taskfile, those take priority.
+Rex reads existing task runners first. If your project has a Makefile, Justfile, or Taskfile, those take priority. A Makefile target with prerequisites (`test: deps`) counts. In a Node project a verb is offered only when `package.json` has that script: `dev`, or else `start`.
 
 ### Monorepo support
 
@@ -172,7 +172,7 @@ No config needed. No lock-in. No magic.
 ### Priority chain
 
 ```
-1. Justfile / Makefile (task runner overrides)
+1. Justfile / Makefile / Taskfile (task runner overrides)
 2. package.json scripts / Cargo.toml / go.mod (ecosystem)
 3. Language heuristics (fallback)
 ```

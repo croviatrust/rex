@@ -1,6 +1,7 @@
 package detect
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,9 +22,9 @@ const (
 
 // Detection holds the result of analyzing a project root.
 type Detection struct {
-	Stack      string            // e.g. "go", "node", "python", "rust"
-	PkgMgr    string            // e.g. "pnpm", "npm", "yarn", "bun", "pip", "uv", "cargo"
-	Commands  map[Verb]string   // resolved commands per verb
+	Stack      string          // e.g. "go", "node", "python", "rust"
+	PkgMgr     string          // e.g. "pnpm", "npm", "yarn", "bun", "pip", "uv", "cargo"
+	Commands   map[Verb]string // resolved commands per verb
 	Frameworks []string
 }
 
@@ -51,16 +52,31 @@ func Detect(root string) Detection {
 	case exists(root, "package.json"):
 		d.Stack = "node"
 		d.PkgMgr = detectNodePkgMgr(root)
-		run := d.PkgMgr + " run"
-		if d.PkgMgr == "bun" {
-			run = "bun run"
+		// A verb exists only when package.json has that script. `bun test`
+		// is Bun's own runner, so a script named test is `bun run test`.
+		scripts := nodeScripts(root)
+		if _, ok := scripts["test"]; ok {
+			setIfMissing(d.Commands, VerbTest, nodeCmd(d.PkgMgr, "test"))
 		}
-		setIfMissing(d.Commands, VerbTest, d.PkgMgr+" test")
-		setIfMissing(d.Commands, VerbRun, run+" dev")
-		setIfMissing(d.Commands, VerbBuild, run+" build")
+		switch {
+		case hasScript(scripts, "dev"):
+			setIfMissing(d.Commands, VerbRun, nodeCmd(d.PkgMgr, "dev"))
+		case hasScript(scripts, "start"):
+			setIfMissing(d.Commands, VerbRun, nodeCmd(d.PkgMgr, "start"))
+		}
+		if hasScript(scripts, "build") {
+			setIfMissing(d.Commands, VerbBuild, nodeCmd(d.PkgMgr, "build"))
+		}
+		switch {
+		case hasScript(scripts, "format"):
+			setIfMissing(d.Commands, VerbFmt, nodeCmd(d.PkgMgr, "format"))
+		case hasScript(scripts, "fmt"):
+			setIfMissing(d.Commands, VerbFmt, nodeCmd(d.PkgMgr, "fmt"))
+		}
+		if hasScript(scripts, "lint") {
+			setIfMissing(d.Commands, VerbLint, nodeCmd(d.PkgMgr, "lint"))
+		}
 		setIfMissing(d.Commands, VerbDeps, d.PkgMgr+" install")
-		setIfMissing(d.Commands, VerbFmt, run+" format || "+run+" fmt || npx prettier --write .")
-		setIfMissing(d.Commands, VerbLint, run+" lint || npx eslint .")
 		setIfMissing(d.Commands, VerbClean, "rm -rf node_modules dist .next .nuxt build out")
 
 	case exists(root, "pyproject.toml"), exists(root, "requirements.txt"), exists(root, "setup.py"):
@@ -176,6 +192,13 @@ func Detect(root string) Detection {
 		setIfMissing(d.Commands, VerbFmt, gradle+" spotlessApply")
 		setIfMissing(d.Commands, VerbLint, gradle+" check")
 		setIfMissing(d.Commands, VerbClean, gradle+" clean")
+
+	case exists(root, "docker-compose.yml"), exists(root, "docker-compose.yaml"), exists(root, "compose.yml"), exists(root, "compose.yaml"):
+		d.Stack = "docker"
+		d.PkgMgr = "docker"
+		setIfMissing(d.Commands, VerbRun, "docker compose up")
+		setIfMissing(d.Commands, VerbBuild, "docker compose build")
+		setIfMissing(d.Commands, VerbClean, "docker compose down")
 	}
 
 	// Priority 0 (applied last = wins): rex.toml explicit overrides
@@ -195,6 +218,9 @@ func detectTaskRunner(root string) map[Verb]string {
 	if exists(root, "Makefile") || exists(root, "makefile") {
 		return parseMakefile(root)
 	}
+	if exists(root, "Taskfile.yml") || exists(root, "Taskfile.yaml") || exists(root, "taskfile.yml") {
+		return parseTaskfile(root)
+	}
 	return nil
 }
 
@@ -209,6 +235,34 @@ func detectNodePkgMgr(root string) string {
 	default:
 		return "npm"
 	}
+}
+
+func nodeScripts(root string) map[string]string {
+	b, err := os.ReadFile(filepath.Join(root, "package.json"))
+	if err != nil {
+		return nil
+	}
+	var pkg struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+	if json.Unmarshal(b, &pkg) != nil {
+		return nil
+	}
+	return pkg.Scripts
+}
+
+func hasScript(scripts map[string]string, name string) bool {
+	_, ok := scripts[name]
+	return ok
+}
+
+// nodeCmd names the package-manager invocation of a script. npm, pnpm and
+// yarn accept `test` without `run`; Bun's bare `test` is a different tool.
+func nodeCmd(mgr, script string) string {
+	if script == "test" && mgr != "bun" {
+		return mgr + " test"
+	}
+	return mgr + " run " + script
 }
 
 func detectPythonPkgMgr(root string) string {
@@ -259,7 +313,46 @@ func parseMakefile(root string) map[Verb]string {
 			return nil
 		}
 	}
-	cmds := make(map[Verb]string)
+	return targetsToCommands(string(b), "make ", false)
+}
+
+func parseTaskfile(root string) map[Verb]string {
+	var b []byte
+	var err error
+	for _, name := range []string{"Taskfile.yml", "Taskfile.yaml", "taskfile.yml"} {
+		b, err = os.ReadFile(filepath.Join(root, name))
+		if err == nil {
+			break
+		}
+	}
+	if err != nil {
+		return nil
+	}
+	return targetsToCommands(string(b), "task ", true)
+}
+
+// recipeName returns the target before the first colon. Prerequisites
+// (`test: deps`) count. Assignments (`FOO := bar`) and pattern rules do not.
+func recipeName(line string) string {
+	line = strings.TrimSpace(line)
+	if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, ".") {
+		return ""
+	}
+	if strings.Contains(line, ":=") || strings.Contains(line, "?=") || strings.Contains(line, "!=") {
+		return ""
+	}
+	i := strings.IndexByte(line, ':')
+	if i <= 0 {
+		return ""
+	}
+	name := strings.TrimSpace(line[:i])
+	if name == "" || strings.ContainsAny(name, " \t$%") {
+		return ""
+	}
+	return name
+}
+
+func targetsToCommands(text, prefix string, tasksSection bool) map[Verb]string {
 	verbMap := map[string]Verb{
 		"test": VerbTest, "run": VerbRun, "build": VerbBuild,
 		"dev": VerbRun, "start": VerbRun, "serve": VerbRun,
@@ -268,14 +361,27 @@ func parseMakefile(root string) map[Verb]string {
 		"lint": VerbLint, "check": VerbLint,
 		"clean": VerbClean,
 	}
-	for _, line := range strings.Split(string(b), "\n") {
-		line = strings.TrimSpace(line)
-		if strings.HasSuffix(line, ":") && !strings.HasPrefix(line, ".") && !strings.HasPrefix(line, "#") {
-			target := strings.TrimSuffix(line, ":")
-			target = strings.TrimSpace(target)
-			if v, ok := verbMap[strings.ToLower(target)]; ok {
-				cmds[v] = "make " + target
+	cmds := make(map[Verb]string)
+	inTasks := !tasksSection
+	for _, line := range strings.Split(text, "\n") {
+		if tasksSection {
+			if strings.TrimSpace(line) == "tasks:" {
+				inTasks = true
+				continue
 			}
+			if !inTasks {
+				continue
+			}
+			if len(line) > 0 && (line[0] != ' ' && line[0] != '\t') && strings.TrimSpace(line) != "" {
+				break
+			}
+			if !strings.HasPrefix(line, "  ") || strings.HasPrefix(line, "   ") {
+				continue
+			}
+		}
+		name := recipeName(line)
+		if v, ok := verbMap[strings.ToLower(name)]; ok {
+			cmds[v] = prefix + name
 		}
 	}
 	return cmds
@@ -290,27 +396,14 @@ func parseJustfile(root string) map[Verb]string {
 			return nil
 		}
 	}
-	cmds := make(map[Verb]string)
-	verbMap := map[string]Verb{
-		"test": VerbTest, "run": VerbRun, "build": VerbBuild,
-		"dev": VerbRun, "start": VerbRun, "serve": VerbRun,
-		"install": VerbDeps, "deps": VerbDeps,
-		"fmt": VerbFmt, "format": VerbFmt,
-		"lint": VerbLint, "check": VerbLint,
-		"clean": VerbClean,
-	}
+	var kept []string
 	for _, line := range strings.Split(string(b), "\n") {
 		if len(line) == 0 || line[0] == ' ' || line[0] == '\t' || line[0] == '#' {
 			continue
 		}
-		if idx := strings.Index(line, ":"); idx > 0 {
-			recipe := strings.TrimSpace(line[:idx])
-			if v, ok := verbMap[strings.ToLower(recipe)]; ok {
-				cmds[v] = "just " + recipe
-			}
-		}
+		kept = append(kept, line)
 	}
-	return cmds
+	return targetsToCommands(strings.Join(kept, "\n"), "just ", false)
 }
 
 func mergeCommands(dst, src map[Verb]string) {

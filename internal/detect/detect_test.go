@@ -74,6 +74,74 @@ func TestDetectNodeBun(t *testing.T) {
 	if d.PkgMgr != "bun" {
 		t.Fatalf("expected pkgmgr=bun, got %q", d.PkgMgr)
 	}
+	// `bun test` is Bun's own runner. A script named test is `bun run test`.
+	if d.Commands[VerbTest] != "bun run test" {
+		t.Fatalf("test cmd: %q", d.Commands[VerbTest])
+	}
+}
+
+func TestDetectNodeScripts(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "package.json"), `{"scripts":{"start":"node server.js","lint":"eslint .","fmt":"prettier --write ."}}`)
+
+	d := Detect(root)
+
+	if d.Commands[VerbRun] != "npm run start" {
+		t.Fatalf("run should follow the start script, got %q", d.Commands[VerbRun])
+	}
+	if _, ok := d.Commands[VerbTest]; ok {
+		t.Fatalf("no test script, got %q", d.Commands[VerbTest])
+	}
+	if _, ok := d.Commands[VerbBuild]; ok {
+		t.Fatalf("no build script, got %q", d.Commands[VerbBuild])
+	}
+	if d.Commands[VerbLint] != "npm run lint" {
+		t.Fatalf("lint cmd: %q", d.Commands[VerbLint])
+	}
+	if d.Commands[VerbFmt] != "npm run fmt" {
+		t.Fatalf("fmt cmd: %q", d.Commands[VerbFmt])
+	}
+}
+
+func TestDetectMakefilePrerequisites(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "go.mod"), "module example.com/app\n\ngo 1.23\n")
+	writeFile(t, filepath.Join(root, "Makefile"), "FOO := bar\n\ntest: deps\n\tgo test ./...\n\n.PHONY: test\n")
+
+	d := Detect(root)
+	if d.Commands[VerbTest] != "make test" {
+		t.Fatalf("expected make test with prerequisites, got %q", d.Commands[VerbTest])
+	}
+}
+
+func TestDetectTaskfile(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "go.mod"), "module example.com/app\n\ngo 1.23\n")
+	writeFile(t, filepath.Join(root, "Taskfile.yml"), "version: '3'\n\ntasks:\n  test:\n    cmds:\n      - go test ./...\n  build:\n    cmds:\n      - go build\n")
+
+	d := Detect(root)
+	if d.Commands[VerbTest] != "task test" {
+		t.Fatalf("expected task test, got %q", d.Commands[VerbTest])
+	}
+	if d.Commands[VerbBuild] != "task build" {
+		t.Fatalf("expected task build, got %q", d.Commands[VerbBuild])
+	}
+	if d.Commands[VerbDeps] != "go mod download" {
+		t.Fatalf("deps should fallback to go: %q", d.Commands[VerbDeps])
+	}
+}
+
+func TestDetectComposeOnly(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "compose.yml"), "services:\n  web:\n    image: caddy\n")
+
+	d := Detect(root)
+	if d.Stack != "docker" {
+		t.Fatalf("expected stack=docker, got %q", d.Stack)
+	}
+	if d.Commands[VerbRun] != "docker compose up" {
+		t.Fatalf("run cmd: %q", d.Commands[VerbRun])
+	}
 }
 
 func TestDetectPythonUv(t *testing.T) {
