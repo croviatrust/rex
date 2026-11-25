@@ -25,5 +25,5 @@ rex reads files in your project root (go.mod, package.json, Cargo.toml, etc.) an
 
 ## Links
 - Website: https://rexrun.dev
-- GitHub: https://github.com/rexrun-dev/rex
+- GitHub: https://github.com/croviatrust/rex
 - License: Apache 2.0

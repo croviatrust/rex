@@ -6,11 +6,11 @@
 
 <p align="center">
   <a href="https://github.com/avelino/awesome-go"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Go"></a>
-  <a href="https://github.com/rexrun-dev/rex/actions"><img src="https://github.com/rexrun-dev/rex/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://goreportcard.com/report/github.com/rexrun-dev/rex"><img src="https://goreportcard.com/badge/github.com/rexrun-dev/rex" alt="Go Report Card"></a>
-  <a href="https://app.codecov.io/gh/rexrun-dev/rex"><img src="https://codecov.io/gh/rexrun-dev/rex/branch/main/graph/badge.svg" alt="Coverage"></a>
-  <a href="https://github.com/rexrun-dev/rex/releases"><img src="https://img.shields.io/github/v/release/rexrun-dev/rex" alt="Release"></a>
-  <a href="https://github.com/rexrun-dev/rex/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License"></a>
+  <a href="https://github.com/croviatrust/rex/actions"><img src="https://github.com/croviatrust/rex/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://goreportcard.com/report/github.com/croviatrust/rex"><img src="https://goreportcard.com/badge/github.com/croviatrust/rex" alt="Go Report Card"></a>
+  <a href="https://app.codecov.io/gh/croviatrust/rex"><img src="https://codecov.io/gh/croviatrust/rex/branch/main/graph/badge.svg" alt="Coverage"></a>
+  <a href="https://github.com/croviatrust/rex/releases"><img src="https://img.shields.io/github/v/release/croviatrust/rex" alt="Release"></a>
+  <a href="https://github.com/croviatrust/rex/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License"></a>
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ That's it. Works for Go, Node, Python, Rust, Java, Ruby, PHP, Zig, Elixir, Docke
 
 ## Demo
 
-https://github.com/rexrun-dev/rex/releases/download/v0.2.0/demo.mp4
+https://github.com/croviatrust/rex/releases/download/v0.2.0/demo.mp4
 
 <details>
 <summary>Text version</summary>
@@ -90,7 +90,7 @@ brew tap rexrun-dev/tap && brew install rex
 go install rexrun.dev/rex/cmd/rex@latest
 ```
 
-Or download a binary from [Releases](https://github.com/rexrun-dev/rex/releases).
+Or download a binary from [Releases](https://github.com/croviatrust/rex/releases).
 
 ## Commands
 
@@ -222,7 +222,7 @@ Rex uses this first when present. Your team always gets the right command.
 ## Contributing
 
 ```bash
-git clone https://github.com/rexrun-dev/rex
+git clone https://github.com/croviatrust/rex
 cd rex
 rex test  # yes, rex tests itself 🦖
 ```

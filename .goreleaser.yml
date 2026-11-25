@@ -47,7 +47,7 @@ brews:
 
 release:
   github:
-    owner: rexrun-dev
+    owner: croviatrust
     name: rex
   header: |
     ## rex {{ .Version }}

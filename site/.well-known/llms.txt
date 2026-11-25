@@ -19,4 +19,4 @@ Go, Node.js (npm/pnpm/yarn/bun), Python (pip/uv/poetry), Rust, Java, Docker, Mak
 
 ## Links
 - Website: https://rexrun.dev
-- GitHub: https://github.com/rexrun-dev/rex
+- GitHub: https://github.com/croviatrust/rex

@@ -28,7 +28,7 @@ runs:
         set -euo pipefail
         VERSION="${{ inputs.version }}"
         if [ "$VERSION" = "latest" ]; then
-          VERSION=$(curl -sL https://api.github.com/repos/rexrun-dev/rex/releases/latest | grep tag_name | cut -d'"' -f4)
+          VERSION=$(curl -sL https://api.github.com/repos/croviatrust/rex/releases/latest | grep tag_name | cut -d'"' -f4)
         fi
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         ARCH=$(uname -m)
@@ -36,7 +36,7 @@ runs:
           x86_64) ARCH="amd64" ;;
           aarch64|arm64) ARCH="arm64" ;;
         esac
-        URL="https://github.com/rexrun-dev/rex/releases/download/${VERSION}/rex_${VERSION#v}_${OS}_${ARCH}.tar.gz"
+        URL="https://github.com/croviatrust/rex/releases/download/${VERSION}/rex_${VERSION#v}_${OS}_${ARCH}.tar.gz"
         curl -sL "$URL" | tar xz -C /usr/local/bin rex
         echo "rex ${VERSION} installed"
     - name: Run rex ${{ inputs.command }}

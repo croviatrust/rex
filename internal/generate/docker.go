@@ -204,5 +204,5 @@ func Badge(d *detect.Detection) string {
 	if d.PkgMgr != "" && d.PkgMgr != d.Stack {
 		label += " + " + d.PkgMgr
 	}
-	return fmt.Sprintf(`[![rex](https://img.shields.io/badge/rex-%s-orange)](https://github.com/rexrun-dev/rex)`, label)
+	return fmt.Sprintf(`[![rex](https://img.shields.io/badge/rex-%s-orange)](https://github.com/croviatrust/rex)`, label)
 }

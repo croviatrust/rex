@@ -1,9 +1,9 @@
 class Rex < Formula
   desc "Zero-config universal project runner. Run anything, know nothing."
   homepage "https://rexrun.dev"
-  url "https://github.com/rexrun-dev/rex/archive/refs/tags/v0.1.0.tar.gz"
+  url "https://github.com/croviatrust/rex/archive/refs/tags/v0.1.0.tar.gz"
   license "Apache-2.0"
-  head "https://github.com/rexrun-dev/rex.git", branch: "main"
+  head "https://github.com/croviatrust/rex.git", branch: "main"
 
   depends_on "go" => :build
 
