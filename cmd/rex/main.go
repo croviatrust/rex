@@ -47,6 +47,8 @@ func run(args []string) error {
 		return dryRun(args[1])
 	case "doctor":
 		return runDoctor()
+	case "prove":
+		return runProve(args[1:])
 	case "fresh":
 		return runFresh()
 	case "clone":
@@ -488,6 +490,7 @@ func printHelp() {
 Usage:
   rex              show project overview
   rex test         run tests
+  rex prove        replay a regression test before and after a fix (see rex prove -h)
   rex run          start the app
   rex build        build the project
   rex deps         install dependencies
