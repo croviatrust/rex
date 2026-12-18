@@ -96,11 +96,14 @@ func TestStagedIsolation(t *testing.T) {
 	}
 	write := func(file, data string) {
 		t.Helper()
-		if err := os.WriteFile(file, []byte(data), 0644); err != nil {
+		if err := os.WriteFile("nested/"+file, []byte(data), 0644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	g("init", "-q")
+	if err := os.Mkdir("nested", 0755); err != nil {
+		t.Fatal(err)
+	}
 	write("go.mod", "module example.org/total\n\ngo 1.23\n")
 	write("a.go", "package total\nconst A=0\n")
 	write("b.go", "package total\nconst B=0\n")
@@ -120,18 +123,18 @@ func TestTotal(t *testing.T) {
 	candidate := g("write-tree")
 	write("a.go", "unstaged")
 	write("leftover", "untouched")
-	opt := Options{Base: base, Test: "sum_test.go", GoTest: "TestTotal", Fail: "wrong sum",
+	opt := Options{Base: base, Test: "nested/sum_test.go", GoTest: "TestTotal", Fail: "wrong sum",
 		Timeout: time.Minute, Isolate: true}
 	report := Run(context.Background(), opt)
 	if report.Status != "red-green" || report.Head != candidate ||
-		!reflect.DeepEqual(report.Smallest, []string{"a.go", "b.go"}) || len(report.Trials) != 4 {
+		!reflect.DeepEqual(report.Smallest, []string{"nested/a.go", "nested/b.go"}) || len(report.Trials) != 4 {
 		t.Fatalf("unexpected isolation: %+v", report)
 	}
 	if g("write-tree") != candidate {
 		t.Fatal("changed index")
 	}
 	for name, want := range map[string]string{"a.go": "unstaged", "leftover": "untouched"} {
-		if got, err := os.ReadFile(name); err != nil || string(got) != want {
+		if got, err := os.ReadFile("nested/"+name); err != nil || string(got) != want {
 			t.Fatalf("changed worktree file %s", name)
 		}
 	}

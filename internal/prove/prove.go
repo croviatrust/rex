@@ -13,7 +13,6 @@ import (
 	"maps"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -70,11 +69,7 @@ func (r *Report) compare(ctx context.Context, opt Options) error {
 			!regexp.MustCompile(`^Test[A-Za-z0-9_]*$`).MatchString(opt.GoTest) {
 			return errors.New("--go requires a top-level TestName and a _test.go file; omit --pass and custom command")
 		}
-		pkg := path.Dir(opt.Test)
-		if pkg != "." {
-			pkg = "./" + pkg
-		}
-		opt.Command = []string{"go", "test", "-json", "-count=1", "-run", "^" + opt.GoTest + "$", pkg}
+		opt.Command = []string{"go", "test", "-json", "-count=1", "-run", "^" + opt.GoTest + "$", "."}
 	} else if strings.TrimSpace(opt.Fail) == "" || strings.TrimSpace(opt.Pass) == "" ||
 		strings.Contains(opt.Fail, opt.Pass) || strings.Contains(opt.Pass, opt.Fail) {
 		return errors.New("provide distinct, non-overlapping --fail and --pass output markers")
@@ -182,6 +177,9 @@ func (r *Report) observe(ctx context.Context, opt *Options, side string, files t
 	defer cancel()
 	cmd := exec.CommandContext(ctx, opt.Command[0], opt.Command[1:]...)
 	cmd.Dir = dir
+	if opt.GoTest != "" {
+		cmd.Dir = filepath.Join(dir, filepath.Dir(opt.Test))
+	}
 	cmd.WaitDelay = time.Second
 	var output capture
 	cmd.Stdout, cmd.Stderr = &output, &output
