@@ -16,12 +16,15 @@ func TestSignals(t *testing.T) {
 	const fail = `{"Action":"fail","Test":"TestTotal"}` + "\n"
 	const pass = `{"Action":"pass","Test":"TestTotal"}` + "\n"
 	const msg = `{"Action":"output","Test":"TestTotal","Output":"wrong sum"}` + "\n"
+	sub := func(s string) string { return strings.ReplaceAll(s, "TestTotal", "TestTotal/group/item") }
 	for _, tc := range []struct {
 		log  string
 		code int
 		want string
 	}{
 		{start + msg + fail, 1, "fail"},
+		{start + sub(start+msg+fail) + fail, 1, "fail"},
+		{start + sub(start+msg+pass) + fail, 1, "unknown"},
 		{start + pass, 0, "pass"},
 		{start + fail, 1, "unknown"},
 		{start + strings.ReplaceAll(msg, "Total", "Other") + fail, 1, "unknown"},
@@ -118,7 +121,7 @@ import ("testing"; "os")
 func TestTotal(t *testing.T) {
  if _, err := os.Stat("leftover"); !os.IsNotExist(err) { t.Fatal("dirty snapshot") }
  if err := os.WriteFile("leftover", nil, 0600); err != nil { t.Fatal(err) }
- if A+B != 3 { t.Fatal("wrong sum") }
+ t.Run("sum", func(t *testing.T) { if A+B != 3 { t.Fatal("wrong sum") } })
 }`)
 	g("add", ".")
 	candidate := g("write-tree")
@@ -135,7 +138,7 @@ func TestTotal(t *testing.T) {
 		t.Fatal("changed index")
 	}
 	for name, want := range map[string]string{"a.go": "unstaged", "leftover": "untouched"} {
-		if got, err := os.ReadFile("nested/"+name); err != nil || string(got) != want {
+		if got, err := os.ReadFile("nested/" + name); err != nil || string(got) != want {
 			t.Fatalf("changed worktree file %s", name)
 		}
 	}

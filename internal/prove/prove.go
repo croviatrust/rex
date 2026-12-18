@@ -219,9 +219,21 @@ func (opt Options) signal(data []byte, code int) string {
 	pass := opt.Pass != "" && bytes.Contains(data, []byte(opt.Pass))
 	if opt.GoTest != "" {
 		var started, ended, matched bool
+		subtestMatches := make(map[string]bool)
 		for _, line := range bytes.Split(data, []byte("\n")) {
 			var e struct{ Action, Test, Output string }
-			if json.Unmarshal(line, &e) != nil || e.Test != opt.GoTest {
+			if json.Unmarshal(line, &e) != nil {
+				continue
+			}
+			if e.Test != opt.GoTest {
+				if started && !ended && strings.HasPrefix(e.Test, opt.GoTest+"/") {
+					if e.Action == "output" && strings.Contains(e.Output, opt.Fail) {
+						subtestMatches[e.Test] = true
+					}
+					if e.Action == "fail" && subtestMatches[e.Test] {
+						matched = true
+					}
+				}
 				continue
 			}
 			switch e.Action {
