@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -142,6 +143,31 @@ func (c *capture) Write(p []byte) (int, error) {
 	return c.buf.Write(p)
 }
 
+func checkGoFile(ctx context.Context, dir, name, test string) error {
+	// Filename suffixes, build constraints and GOFLAGS can exclude a file
+	// even if another file in the package defines a test with the same name.
+	list := exec.CommandContext(ctx, "go", "list", "-e", "-json=TestGoFiles,XTestGoFiles", ".")
+	list.Dir = dir
+	data, err := list.Output()
+	var pkg struct{ TestGoFiles, XTestGoFiles []string }
+	if err != nil || json.Unmarshal(data, &pkg) != nil {
+		return errors.New("could not determine active Go test files")
+	}
+	if !slices.Contains(pkg.TestGoFiles, name) && !slices.Contains(pkg.XTestGoFiles, name) {
+		return errors.New("supplied Go test file is excluded from this build")
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, name), nil, parser.SkipObjectResolution)
+	if err != nil {
+		return errors.New("could not parse candidate test file")
+	}
+	for _, decl := range file.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.Name == test {
+			return nil
+		}
+	}
+	return errors.New("named Go test is not declared in the supplied test file")
+}
+
 func (r *Report) observe(ctx context.Context, opt *Options, side string, files tree) error {
 	dir, err := os.MkdirTemp("", "rex-prove-*")
 	if err != nil {
@@ -150,22 +176,6 @@ func (r *Report) observe(ctx context.Context, opt *Options, side string, files t
 	defer os.RemoveAll(dir)
 	if err := files.materialize(ctx, dir); err != nil {
 		return err
-	}
-	if opt.GoTest != "" && len(r.Runs) == 0 && side == "base" {
-		file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, opt.Test), nil, parser.SkipObjectResolution)
-		if err != nil {
-			return errors.New("could not parse candidate test file")
-		}
-		found := false
-		for _, decl := range file.Decls {
-			if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.Name == opt.GoTest {
-				found = true
-				break
-			}
-		}
-		if !found {
-			return errors.New("named Go test is not declared in the supplied test file")
-		}
 	}
 	if len(opt.Command) == 0 {
 		opt.Command = strings.Fields(detect.Detect(dir).Commands[detect.VerbTest])
@@ -179,6 +189,9 @@ func (r *Report) observe(ctx context.Context, opt *Options, side string, files t
 	cmd.Dir = dir
 	if opt.GoTest != "" {
 		cmd.Dir = filepath.Join(dir, filepath.Dir(opt.Test))
+		if err := checkGoFile(ctx, cmd.Dir, filepath.Base(opt.Test), opt.GoTest); err != nil {
+			return err
+		}
 	}
 	cmd.WaitDelay = time.Second
 	var output capture

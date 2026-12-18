@@ -112,6 +112,7 @@ func TestStagedIsolation(t *testing.T) {
 	write("a.go", "package total\nconst A=1\n")
 	write("b.go", "package total\nconst B=2\n")
 	write("other file", "irrelevant\n")
+	write("ignored_test.go", "//go:build ignore\n\npackage total\nimport \"testing\"\nfunc TestTotal(t *testing.T) {}\n")
 	write("sum_test.go", `package total
 import ("testing"; "os")
 func TestTotal(t *testing.T) {
@@ -127,7 +128,7 @@ func TestTotal(t *testing.T) {
 		Timeout: time.Minute, Isolate: true}
 	report := Run(context.Background(), opt)
 	if report.Status != "red-green" || report.Head != candidate ||
-		!reflect.DeepEqual(report.Smallest, []string{"nested/a.go", "nested/b.go"}) || len(report.Trials) != 4 {
+		!reflect.DeepEqual(report.Smallest, []string{"nested/a.go", "nested/b.go"}) || len(report.Trials) != 5 {
 		t.Fatalf("unexpected isolation: %+v", report)
 	}
 	if g("write-tree") != candidate {
@@ -147,5 +148,9 @@ func TestTotal(t *testing.T) {
 	opt.GoTest = "TestMissing"
 	if r := Run(context.Background(), opt); r.Status != "inconclusive" || len(r.Trials) != 0 {
 		t.Fatalf("missing test: %+v", r)
+	}
+	opt.GoTest, opt.Test = "TestTotal", "nested/ignored_test.go"
+	if r := Run(context.Background(), opt); r.Status != "inconclusive" || !strings.Contains(r.Reason, "excluded") {
+		t.Fatalf("excluded file: %+v", r)
 	}
 }
