@@ -147,6 +147,7 @@ func checkGoFile(ctx context.Context, dir, name, test string) error {
 	// Filename suffixes, build constraints and GOFLAGS can exclude a file
 	// even if another file in the package defines a test with the same name.
 	list := exec.CommandContext(ctx, "go", "list", "-e", "-json=TestGoFiles,XTestGoFiles", ".")
+	cancelTree(list)
 	list.Dir = dir
 	data, err := list.Output()
 	var pkg struct{ TestGoFiles, XTestGoFiles []string }
@@ -186,6 +187,7 @@ func (r *Report) observe(ctx context.Context, opt *Options, side string, files t
 	ctx, cancel := context.WithTimeout(ctx, opt.Timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, opt.Command[0], opt.Command[1:]...)
+	cancelTree(cmd)
 	cmd.Dir = dir
 	if opt.GoTest != "" {
 		cmd.Dir = filepath.Join(dir, filepath.Dir(opt.Test))
@@ -193,7 +195,6 @@ func (r *Report) observe(ctx context.Context, opt *Options, side string, files t
 			return err
 		}
 	}
-	cmd.WaitDelay = time.Second
 	var output capture
 	cmd.Stdout, cmd.Stderr = &output, &output
 	err = cmd.Run()
