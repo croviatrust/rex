@@ -7,7 +7,7 @@ func Bash() string {
     COMPREPLY=()
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
-    commands="test run build deps clean fresh fmt lint clone init doctor help version"
+    commands="test prove run build deps clean fresh fmt lint clone init doctor help version"
 
     if [[ ${COMP_CWORD} -eq 1 ]]; then
         COMPREPLY=($(compgen -W "${commands} --list --dry-run -v" -- "${cur}"))
@@ -35,6 +35,7 @@ _rex() {
     local -a commands
     commands=(
         'test:run tests'
+        'prove:replay a regression test before and after a fix'
         'run:start the app'
         'build:build the project'
         'deps:install dependencies'
@@ -60,6 +61,7 @@ _rex "$@"
 func Fish() string {
 	return `complete -c rex -f
 complete -c rex -n "__fish_use_subcommand" -a "test" -d "Run tests"
+complete -c rex -n "__fish_use_subcommand" -a "prove" -d "Replay a regression test before and after a fix"
 complete -c rex -n "__fish_use_subcommand" -a "run" -d "Start the app"
 complete -c rex -n "__fish_use_subcommand" -a "build" -d "Build the project"
 complete -c rex -n "__fish_use_subcommand" -a "deps" -d "Install dependencies"
