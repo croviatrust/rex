@@ -14,6 +14,9 @@
     <meta property="og:title" content="rex — Your project’s workflow, one interface">
     <meta property="og:description" content="Universal project runner. Auto-detects Go, Node, Python, Rust, Java, Ruby, PHP, Zig, Elixir. GitHub Action on Marketplace.">
     <meta property="og:image" content="https://rexrun.dev/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Rex by Crovia Trust. One command, your workflow. Illustrative Go dry run.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="rex — Your project’s workflow, one interface">
     <meta name="twitter:description" content="Universal project runner. Auto-detects stack, runs tests/builds. GitHub Action. Go, Node, Python, Rust, Java, Ruby, PHP, Zig, Elixir.">
@@ -340,16 +343,18 @@
         @media(max-width:850px){.hero.proof-first-hero{grid-template-columns:1fr;padding:36px 0}.container{padding:0 20px}.proof-first-hero h1{font-size:clamp(46px,10vw,62px)}.rex-nav{gap:10px}.rex-proofline{grid-template-columns:1fr}.rex-proofline div+div{border-left:0;border-top:1px solid var(--border)}}
         @media(max-width:400px){.container{padding:0 16px}.rex-links{gap:10px;font-size:13px}.hero-terminal .terminal-body,.terminal-note{padding:14px}.install-box{padding:12px}.hero-actions a{flex:1;justify-content:center;text-align:center}.try-input-wrap{flex-direction:column}.try-input-wrap input{min-width:0}.rex-proofline div{padding:14px 0}.terminal-label{max-width:180px}}
         @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:0.01ms!important}}
+
+.rex-workflow{padding:64px 0;border-bottom:1px solid var(--border)}.rex-workflow h2{color:var(--text);font-size:clamp(34px,4.5vw,55px);line-height:1.04;letter-spacing:-.05em;margin:8px 0 15px}.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}.workflow-grid article,.release-detail{background:var(--surface);border:1px solid var(--border);padding:24px;border-radius:4px;min-width:0}.workflow-grid article>span{display:block;color:var(--orange);font:600 13px monospace;letter-spacing:.1em;margin-bottom:18px}.workflow-grid h3{margin:0 0 8px}.workflow-grid p,.release-detail p,.workflow-boundary{color:var(--dim);line-height:1.7}.workflow-grid code{display:inline-block;margin-top:18px;padding:8px 11px;background:var(--bg);color:var(--cyan);overflow-wrap:anywhere}.workflow-boundary{padding:14px 18px;border-left:3px solid var(--orange);background:var(--surface);margin-top:22px}.workflow-boundary strong{color:var(--text)}.release-detail{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.release-detail p{flex:1 1 270px}.release-version{color:var(--orange);font:700 clamp(1.7rem,3vw,2.4rem)/1.2 monospace}.release-detail a{border:1px solid var(--border);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--text);text-decoration:none}@media(max-width:850px){.workflow-grid{grid-template-columns:1fr}.rex-workflow{padding:38px 0}}
     </style>
 </head>
 <body>
     <div class="container">
-        <nav class="rex-nav" aria-label="Rex navigation"><a class="rex-brand" href="https://rexrun.dev/"><img src="/logo.png" alt="Rex logo"><span>rex <small>by Crovia Trust</small></span></a><div class="rex-links"><a href="#interactive">Preview</a><a href="#try">Detect stack</a><a href="https://github.com/croviatrust/rex">Docs</a></div></nav>
+        <nav class="rex-nav" aria-label="Rex navigation"><a class="rex-brand" href="https://rexrun.dev/"><img src="/logo.png" alt="Rex logo"><span>rex <small>by Crovia Trust</small></span></a><div class="rex-links"><a href="#workflow">Workflow</a><a href="#interactive">Preview</a><a href="#try">Detect stack</a><a href="https://github.com/croviatrust/rex">Docs</a></div></nav>
         <section class="hero proof-first-hero" aria-labelledby="hero-title">
           <div class="hero-copy"><p class="rex-kicker">REX · PROJECT RUNNER · APACHE-2.0</p><h1 id="hero-title">One command.<br><em>Your workflow.</em></h1>
-            <p class="tagline">Run, test and build projects without memorizing toolchains. Rex detects supported stacks, respects existing task runners and previews the command before execution.</p>
+            <p class="tagline">Your repository already knows how to run. Rex reads its conventions, resolves standard verbs to project-specific commands, and lets you preview a command before deciding to execute it.</p>
             <div class="hero-actions"><a class="rex-primary" href="https://github.com/croviatrust/rex/releases/tag/v0.5.0">Download v0.5.0 ↗</a><a href="https://github.com/croviatrust/rex">Read the docs ↗</a></div>
-            <p class="rex-release">Stable release v0.5.0 · Go 1.23+</p>
+            <p class="rex-release">Published release v0.5.0 · Go 1.23+</p>
             <button type="button" class="install-box" id="copy-install"><span class="prompt">$</span><code>go install rexrun.dev/rex/cmd/rex@v0.5.0</code><span class="copy">Copy</span></button><span id="copy-state" role="status" class="rex-release"></span>
           </div>
           <aside class="terminal hero-terminal" aria-label="Illustrative command preview"><div class="terminal-header"><div class="terminal-dot"></div><div class="terminal-dot"></div><div class="terminal-dot"></div><span class="terminal-label">Illustrative command preview</span></div>
@@ -358,9 +363,14 @@
         </section>
         <section class="rex-proofline" aria-label="Release capabilities"><div><span>01 / DETECT</span><strong>Supported stacks</strong><small>Use project conventions.</small></div><div><span>02 / PREVIEW</span><strong>Dry run</strong><small>Check what will run.</small></div><div><span>03 / WORKFLOW</span><strong>Run · test · build</strong><small>Your existing tools.</small></div></section>
 
+<section class="rex-workflow" id="workflow" aria-labelledby="workflow-title"><p class="rex-kicker">METHOD / 01</p><h2 id="workflow-title">From a repository<br>to a command.</h2><p>Three explicit decisions. You keep control of the final one.</p><div class="workflow-grid">
+<article><span>01</span><h3>Read the project</h3><p>Rex recognizes supported manifests and lockfiles. Project task definitions take priority.</p><code>rex --list</code></article>
+<article><span>02</span><h3>Review the resolution</h3><p>Ask what the test verb maps to without running it. The exact mapping depends on the repository.</p><code>rex --dry-run test</code></article>
+<article><span>03</span><h3>Decide whether to run</h3><p>In a trusted checkout, the test command runs the selected project tool and returns its exit code.</p><code>rex test</code></article></div>
+<p class="workflow-boundary"><strong>Execution boundary:</strong> Rex is not a sandbox. Real commands may access your environment, use the network or modify files. Review commands and use an isolated runner for untrusted projects.</p></section>
         <!-- Interactive Terminal Demo -->
         <section class="interactive-demo" id="interactive">
-            <h2>Preview rex in your browser</h2>
+            <h2>Preview a command mapping</h2>
             <p class="try-subtitle">Select an illustrative project type to preview example commands. No local or remote commands are executed.</p>
             <div class="stack-selector">
                 <button class="stack-btn active" onclick="setStack('go',this)" aria-pressed="true">Go</button>
@@ -392,24 +402,24 @@
 
         <section class="features">
             <div class="feature">
-                <h3>Zero config</h3>
+                <h3>Existing conventions first</h3>
                 <p>Use existing configuration and task runners in supported projects.</p>
             </div>
             <div class="feature">
-                <h3>Transparent</h3>
-                <p>Always shows the command it runs. No magic, no surprises.</p>
+                <h3>Inspect before execution</h3>
+                <p>Inspect the resolved command using --dry-run; real execution follows your project tools.</p>
             </div>
             <div class="feature">
-                <h3>Fast</h3>
+                <h3>One executable</h3>
                 <p>Single binary. Actual runtime depends on the selected project and command.</p>
             </div>
             <div class="feature">
-                <h3>Universal</h3>
+                <h3>One interface, many stacks</h3>
                 <p>Go, Node, Python, Rust, Java, Docker, Make, Just. One interface.</p>
             </div>
             <div class="feature">
-                <h3>Smart fallback</h3>
-                <p>Reads Makefile, Justfile, Taskfile, package.json scripts first.</p>
+                <h3>Project tasks take priority</h3>
+                <p>Prefer existing Makefile, Justfile or Taskfile definitions; then resolve ecosystem commands.</p>
             </div>
             <div class="feature">
                 <h3>CI-ready</h3>
@@ -434,28 +444,29 @@
             </div>
         </section>
 
+<section class="rex-workflow" id="release" aria-labelledby="release-title"><p class="rex-kicker">EVIDENCE / 02</p><h2 id="release-title">Release, not promises.</h2><div class="release-detail"><span class="release-version">v0.5.0</span><p>Published release · Apache-2.0. Download official binaries and check their digests against the published checksums. Development on main can differ.</p><a href="https://github.com/croviatrust/rex/releases/tag/v0.5.0">Release artifacts ↗</a><a href="https://github.com/croviatrust/rex/tree/v0.5.0">Versioned source ↗</a></div></section>
         <!-- Try it: repo detector -->
         <section class="try-it" id="try">
-            <h2>Try it — paste any GitHub repo</h2>
-            <p class="try-subtitle">Browser-side heuristic using public repository filenames. This is not a Rex CLI execution.</p>
+            <h2>Preview a public GitHub repository</h2>
+            <p class="try-subtitle">The browser requests public root filenames from GitHub and applies a simplified heuristic. It does not inspect every project rule, run code or replace the Rex CLI. GitHub API limits may apply.</p>
             <div class="try-input-wrap">
                 <input type="text" id="repoUrl" aria-label="Public GitHub repository URL" placeholder="https://github.com/gin-gonic/gin" />
                 <button onclick="detectRepo()">Detect</button>
             </div>
             <div id="tryResult" class="try-result" style="display:none;" role="status" aria-live="polite"></div>
             <div id="tryShare" style="display:none; text-align:center; margin-top:12px;">
-                <a id="shareLink" href="#" target="_blank" style="color:var(--orange);font-size:0.85rem;">Share this result on Twitter/X</a>
+                <a id="shareLink" href="#" target="_blank" style="color:var(--orange);font-size:0.85rem;">Share this illustrative result on Twitter/X</a>
             </div>
         </section>
 
         <section class="cta">
-            <a href="https://github.com/croviatrust/rex">⭐ Star on GitHub</a>
-            <a href="https://github.com/croviatrust/rex" class="secondary">View documentation →</a>
+            <a href="https://github.com/croviatrust/rex">Explore the source on GitHub</a>
+            <a href="https://github.com/croviatrust/rex" class="secondary">Read setup and command documentation →</a>
         </section>
     </div>
 
     <footer>
-        <p>Built with 🦖 by <a href="https://github.com/croviatrust">croviatrust</a> · <a href="mailto:hello@rexrun.dev">hello@rexrun.dev</a></p>
+        <p>An open-source project by <a href="https://github.com/croviatrust">Crovia Trust</a> · <a href="mailto:hello@rexrun.dev">hello@rexrun.dev</a></p>
     </footer>
 
     <script>
