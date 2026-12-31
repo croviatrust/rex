@@ -16,11 +16,13 @@
     <meta property="og:image" content="https://rexrun.dev/social-preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
     <meta property="og:image:alt" content="Rex by Crovia Trust. One command, your workflow. Illustrative Go dry run.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="rex — Your project’s workflow, one interface">
     <meta name="twitter:description" content="Universal project runner. Auto-detects stack, runs tests/builds. GitHub Action. Go, Node, Python, Rust, Java, Ruby, PHP, Zig, Elixir.">
     <meta name="twitter:image" content="https://rexrun.dev/social-preview.png">
+    <meta name="twitter:image:alt" content="Rex by Crovia Trust. One command, your workflow. Illustrative Go dry run.">
 
     <!-- Go vanity imports -->
     <meta name="go-import" content="rexrun.dev/rex git https://github.com/croviatrust/rex">
@@ -345,17 +347,27 @@
         @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:0.01ms!important}}
 
 .rex-workflow{padding:64px 0;border-bottom:1px solid var(--border)}.rex-workflow h2{color:var(--text);font-size:clamp(34px,4.5vw,55px);line-height:1.04;letter-spacing:-.05em;margin:8px 0 15px}.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}.workflow-grid article,.release-detail{background:var(--surface);border:1px solid var(--border);padding:24px;border-radius:4px;min-width:0}.workflow-grid article>span{display:block;color:var(--orange);font:600 13px monospace;letter-spacing:.1em;margin-bottom:18px}.workflow-grid h3{margin:0 0 8px}.workflow-grid p,.release-detail p,.workflow-boundary{color:var(--dim);line-height:1.7}.workflow-grid code{display:inline-block;margin-top:18px;padding:8px 11px;background:var(--bg);color:var(--cyan);overflow-wrap:anywhere}.workflow-boundary{padding:14px 18px;border-left:3px solid var(--orange);background:var(--surface);margin-top:22px}.workflow-boundary strong{color:var(--text)}.release-detail{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.release-detail p{flex:1 1 270px}.release-version{color:var(--orange);font:700 clamp(1.7rem,3vw,2.4rem)/1.2 monospace}.release-detail a{border:1px solid var(--border);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--text);text-decoration:none}@media(max-width:850px){.workflow-grid{grid-template-columns:1fr}.rex-workflow{padding:38px 0}}
+        /* Local presentation polish: accessible landmarks, status, release links and narrow layouts. */
+        .skip-link{position:absolute;left:1rem;top:1rem;transform:translateY(-200%);z-index:2;background:var(--orange);color:var(--bg);padding:12px 16px;font-weight:700;border-radius:4px}.skip-link:focus{transform:translateY(0)}
+        .rex-links{gap:4px 14px;align-items:center}.rex-links a{display:inline-flex;align-items:center;min-height:44px}.rex-brand{min-height:44px}.rex-brand .brand-mark{width:26px;height:26px;object-fit:contain;background:none;border-radius:3px}.rex-brand small{display:flex;align-items:center;gap:6px;white-space:nowrap}
+        .release-detail a:hover,.release-detail a:focus-visible{border-color:var(--orange);color:var(--orange)}.release-meta{display:block;color:var(--dim);font:13px/1.6 monospace}.release-detail>div{flex:0 0 auto}.release-detail p{flex-basis:100%}.release-detail a{border-radius:3px}
+        .feature-section-heading{font-size:clamp(24px,3vw,34px);line-height:1.2;margin:0 0 16px}.features{margin:18px 0 48px}.try-label{display:block;max-width:500px;margin:12px auto 6px;text-align:left;font-size:14px;font-weight:600}.try-input-wrap input{min-width:0}.try-result,.terminal-body{overflow-wrap:anywhere}.term-controls{flex-wrap:wrap}.cta a.secondary{background:none;color:var(--dim);padding:10px 0;font-weight:500;min-height:44px}.cta a.secondary:hover{color:var(--text);text-decoration:underline}
+        .try-input-wrap button,.try-input-wrap input{min-height:44px}.try-input-wrap button:focus-visible,.try-input-wrap input:focus-visible{outline:2px solid var(--orange);outline-offset:3px}.rex-workflow,.try-it,.interactive-demo{scroll-margin:20px}.noscript-note{color:var(--dim);margin-top:16px;border:1px solid var(--border);padding:12px}
+        @media(max-width:850px){.rex-links{width:100%;gap:2px 16px}.feature-section-heading{margin-top:28px}.features{margin:18px 0 36px}}
+        @media(max-width:400px){.rex-links{font-size:13px;gap:2px 12px}.hero-actions a{width:100%}.release-detail a{width:100%;justify-content:center;text-align:center}.release-detail{padding:16px}.feature-section-heading{overflow-wrap:anywhere}.stack-selector{gap:6px}.try-result{padding:14px}.install-box{gap:8px}.install-box .copy{margin-left:0}}
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="container">
-        <nav class="rex-nav" aria-label="Rex navigation"><a class="rex-brand" href="https://rexrun.dev/"><img src="/logo.png" alt="Rex logo"><span>rex <small>by Crovia Trust</small></span></a><div class="rex-links"><a href="#workflow">Workflow</a><a href="#interactive">Preview</a><a href="#try">Detect stack</a><a href="https://github.com/croviatrust/rex">Docs</a></div></nav>
+        <nav class="rex-nav" aria-label="Rex navigation"><a class="rex-brand" href="https://rexrun.dev/"><img src="/logo.png" alt=""><span>rex <small><img class="brand-mark" src="/crovia-mark.png" alt="">by Crovia Trust</small></span></a><div class="rex-links"><a href="#workflow">Workflow</a><a href="#interactive">Examples</a><a href="#release">Release</a><a href="#try">Repository preview</a><a href="https://github.com/croviatrust/rex">Docs</a></div></nav>
+        <main id="main-content" tabindex="-1">
         <section class="hero proof-first-hero" aria-labelledby="hero-title">
           <div class="hero-copy"><p class="rex-kicker">REX · PROJECT RUNNER · APACHE-2.0</p><h1 id="hero-title">One command.<br><em>Your workflow.</em></h1>
             <p class="tagline">Your repository already knows how to run. Rex reads its conventions, resolves standard verbs to project-specific commands, and lets you preview a command before deciding to execute it.</p>
             <div class="hero-actions"><a class="rex-primary" href="https://github.com/croviatrust/rex/releases/tag/v0.5.0">Download v0.5.0 ↗</a><a href="https://github.com/croviatrust/rex">Read the docs ↗</a></div>
-            <p class="rex-release">Published release v0.5.0 · Go 1.23+</p>
-            <button type="button" class="install-box" id="copy-install"><span class="prompt">$</span><code>go install rexrun.dev/rex/cmd/rex@v0.5.0</code><span class="copy">Copy</span></button><span id="copy-state" role="status" class="rex-release"></span>
+            <p class="rex-release">Published v0.5.0 · <time datetime="2026-05-29">29 May 2026</time> · Go 1.23+</p>
+            <button type="button" class="install-box" id="copy-install" aria-label="Copy pinned Rex installation command"><span class="prompt">$</span><code>go install rexrun.dev/rex/cmd/rex@v0.5.0</code><span class="copy">Copy</span></button><span id="copy-state" role="status" class="rex-release"></span>
           </div>
           <aside class="terminal hero-terminal" aria-label="Illustrative command preview"><div class="terminal-header"><div class="terminal-dot"></div><div class="terminal-dot"></div><div class="terminal-dot"></div><span class="terminal-label">Illustrative command preview</span></div>
             <div class="terminal-body"><p class="output"># in a Go project</p><p><span class="prompt">$</span> <span class="cmd">rex --dry-run test</span></p><p><span class="arrow">→</span> <span class="output">go test ./...</span></p><br><p class="output"># standard verbs, project-specific commands</p><p><span class="label">rex test</span> → go test ./...</p><p><span class="label">rex build</span> → go build ./...</p></div><p class="terminal-note">Example only · no command or test is executed by this page.</p>
@@ -372,7 +384,7 @@
         <section class="interactive-demo" id="interactive">
             <h2>Preview a command mapping</h2>
             <p class="try-subtitle">Select an illustrative project type to preview example commands. No local or remote commands are executed.</p>
-            <div class="stack-selector">
+            <div class="stack-selector" role="group" aria-label="Illustrative project type">
                 <button class="stack-btn active" onclick="setStack('go',this)" aria-pressed="true">Go</button>
                 <button class="stack-btn" onclick="setStack('node',this)" aria-pressed="false">Node</button>
                 <button class="stack-btn" onclick="setStack('rust',this)" aria-pressed="false">Rust</button>
@@ -387,7 +399,7 @@
                     <div class="terminal-dot"></div>
                 </div>
                 <div class="terminal-body" id="interactiveTerminal">
-                    <div id="termOutput"></div>
+                    <div id="termOutput" role="log" aria-label="Illustrative command output" aria-live="polite"></div>
                     <div class="term-input-line">
                         <span class="prompt">$</span>
                         <span id="termCursor" class="term-cursor">|</span>
@@ -395,12 +407,15 @@
                 </div>
             </div>
             <div class="term-controls">
-                <button onclick="runDemo()" id="runDemoBtn">▶ Show example</button>
-                <button onclick="resetDemo()" id="resetDemoBtn" style="display:none;">↻ Reset</button>
+                <button type="button" onclick="runDemo()" id="runDemoBtn" aria-controls="termOutput">▶ Show example</button>
+                <button type="button" onclick="resetDemo()" id="resetDemoBtn" style="display:none;" aria-controls="termOutput">↻ Reset</button>
             </div>
+            <noscript><p class="noscript-note">The interactive preview requires JavaScript. The release and command examples above remain available.</p></noscript>
         </section>
 
-        <section class="features">
+        <section aria-labelledby="features-title">
+        <h2 class="feature-section-heading" id="features-title">What Rex resolves</h2>
+        <div class="features">
             <div class="feature">
                 <h3>Existing conventions first</h3>
                 <p>Use existing configuration and task runners in supported projects.</p>
@@ -425,6 +440,7 @@
                 <h3>CI-ready</h3>
                 <p>Uses command exit codes; can be integrated in CI pipelines.</p>
             </div>
+        </div>
         </section>
 
         <section class="stacks">
@@ -444,18 +460,19 @@
             </div>
         </section>
 
-<section class="rex-workflow" id="release" aria-labelledby="release-title"><p class="rex-kicker">EVIDENCE / 02</p><h2 id="release-title">Release, not promises.</h2><div class="release-detail"><span class="release-version">v0.5.0</span><p>Published release · Apache-2.0. Download official binaries and check their digests against the published checksums. Development on main can differ.</p><a href="https://github.com/croviatrust/rex/releases/tag/v0.5.0">Release artifacts ↗</a><a href="https://github.com/croviatrust/rex/tree/v0.5.0">Versioned source ↗</a></div></section>
+<section class="rex-workflow" id="release" aria-labelledby="release-title"><p class="rex-kicker">EVIDENCE / 02</p><h2 id="release-title">Release, not promises.</h2><div class="release-detail"><div><span class="release-version">v0.5.0</span><span class="release-meta"><time datetime="2026-05-29">29 May 2026</time> · Apache-2.0</span></div><p>Published release for macOS, Linux and Windows (amd64/arm64). Download official binaries and compare their digests with the published checksums. Development on main can differ.</p><a href="https://github.com/croviatrust/rex/releases/tag/v0.5.0">Release artifacts ↗</a><a href="https://github.com/croviatrust/rex/releases/download/v0.5.0/checksums.txt">SHA-256 checksums ↗</a><a href="https://github.com/croviatrust/rex/tree/v0.5.0">Versioned source ↗</a></div></section>
         <!-- Try it: repo detector -->
         <section class="try-it" id="try">
             <h2>Preview a public GitHub repository</h2>
             <p class="try-subtitle">The browser requests public root filenames from GitHub and applies a simplified heuristic. It does not inspect every project rule, run code or replace the Rex CLI. GitHub API limits may apply.</p>
+            <label class="try-label" for="repoUrl">Public GitHub repository URL</label>
             <div class="try-input-wrap">
-                <input type="text" id="repoUrl" aria-label="Public GitHub repository URL" placeholder="https://github.com/gin-gonic/gin" />
-                <button onclick="detectRepo()">Detect</button>
+                <input type="text" id="repoUrl" inputmode="url" autocomplete="off" placeholder="https://github.com/owner/repo" />
+                <button type="button" onclick="detectRepo()" aria-controls="tryResult">Preview stack</button>
             </div>
             <div id="tryResult" class="try-result" style="display:none;" role="status" aria-live="polite"></div>
             <div id="tryShare" style="display:none; text-align:center; margin-top:12px;">
-                <a id="shareLink" href="#" target="_blank" style="color:var(--orange);font-size:0.85rem;">Share this illustrative result on Twitter/X</a>
+                <a id="shareLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--orange);font-size:0.85rem;">Share this illustrative result on Twitter/X</a>
             </div>
         </section>
 
@@ -463,10 +480,11 @@
             <a href="https://github.com/croviatrust/rex">Explore the source on GitHub</a>
             <a href="https://github.com/croviatrust/rex" class="secondary">Read setup and command documentation →</a>
         </section>
+        </main>
     </div>
 
     <footer>
-        <p>An open-source project by <a href="https://github.com/croviatrust">Crovia Trust</a> · <a href="mailto:hello@rexrun.dev">hello@rexrun.dev</a></p>
+        <p>An open-source project by <a href="https://croviatrust.com/">Crovia Trust</a> · <a href="https://github.com/croviatrust">Projects on GitHub</a> · <a href="mailto:hello@rexrun.dev">hello@rexrun.dev</a></p>
     </footer>
 
     <script>
