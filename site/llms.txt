@@ -1,29 +1,26 @@
-# rex — Zero-config universal project runner
+# Rex — One command, your workflow
+> Open-source project runner for supported toolchains. Published release: v0.5.0 (29 May 2026, Apache-2.0).
 
-## What is rex?
-rex is a CLI tool that detects your project type and runs the correct command automatically. No configuration needed.
+## Released build
+- Go 1.23+: go install rexrun.dev/rex/cmd/rex@v0.5.0
+- Official release artifacts (macOS, Linux, Windows; amd64/arm64): https://github.com/croviatrust/rex/releases/tag/v0.5.0
+- Published SHA-256 checksums: https://github.com/croviatrust/rex/releases/download/v0.5.0/checksums.txt
+- Versioned source: https://github.com/croviatrust/rex/tree/v0.5.0
+Development on main may describe features absent from the published release.
 
-## Install
-go install rexrun.dev/rex/cmd/rex@latest
+## Resolve, preview, decide
+- rex --list — show detected commands.
+- rex --dry-run test — preview the resolved test command without executing it.
+- rex test — run the selected project's test command.
+- rex run / rex build / rex deps — run, build, install dependencies with project tools.
+- rex clean / rex fresh — cleanup and rebuild operations; review before execution.
+- rex fmt / rex lint / rex doctor — formatting, linting and environment diagnostics.
+Rex passes through the invoked command's exit code. Supported conventions, manifests and package-manager lockfiles determine mapping; project task definitions take priority.
 
-## Usage
-- `rex test` — runs tests (detects go test, pnpm test, cargo test, pytest, etc.)
-- `rex run` — starts the app or dev server
-- `rex build` — builds the project
-- `rex deps` — installs dependencies
-- `rex clean` — removes build artifacts
-- `rex fresh` — clean + deps + build
-- `rex fmt` — formats code
-- `rex lint` — lints code
-- `rex doctor` — diagnoses environment issues
+## Scope
+Rex is not a sandbox; real commands can access the environment, network and filesystem. Review commands and use isolated runners for untrusted projects.
+The website's public GitHub detector is a simplified filename-based preview, not Rex execution or a guarantee of build success.
 
-## Supported stacks
-Go, Node.js (npm/pnpm/yarn/bun), Python (pip/uv/poetry), Rust, Java (Maven/Gradle), Docker, Makefile, Justfile
-
-## How it works
-rex reads files in your project root (go.mod, package.json, Cargo.toml, etc.) and maps verbs to the correct commands. It detects package managers by checking lockfiles.
-
-## Links
-- Website: https://rexrun.dev
-- GitHub: https://github.com/croviatrust/rex
-- License: Apache 2.0
+Website: https://rexrun.dev
+Source: https://github.com/croviatrust/rex
+License: Apache 2.0
